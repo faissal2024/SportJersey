@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css">
+  <title>سلة المشتريات</title>
+  <style>
+    * {margin: 0; padding: 0; box-sizing: border-box;}
+    body {background: #111; color: #eee; font-family: sans-serif;}
+    section#cart {min-height: 100vh; padding: 40px 20px; display: flex; justify-content: center; align-items: flex-start;}
+    .cart-container {width: 100%; max-width: 800px; background: #1c1c1c; padding: 30px; border-radius: 15px;}
+    .cart-title {font-size: 2rem; text-align: center; margin-bottom: 20px;}
+    .cart-items {display: flex; flex-direction: column; gap: 15px;}
+    .cart-item {background: #2a2a2a; padding: 15px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center;}
+    .item-name {font-weight: bold;}
+    .item-price {color: #ccc; margin-left: 20px;}
+    .btn-delete {
+      background-color: #e50914;
+      border: none;
+      color: white;
+      padding: 7px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background-color 0.3s ease;
+    }
+    .btn-delete:hover {
+      background-color: #b0070f;
+    }
+    .total {margin-top: 30px; text-align: center; font-size: 1.2rem;}
+    .btn-buy-all {
+      margin-top: 20px;
+      display: block;
+      background-color: #1db954;
+      color: #fff;
+      border: none;
+      padding: 15px 25px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 1.2rem;
+      width: 100%;
+      max-width: 300px;
+      margin-left: auto;
+      margin-right: auto;
+      transition: background-color 0.3s ease;
+    }
+    .btn-buy-all:hover {
+      background-color: #17a64a;
+    }
+  </style>
+</head>
+<body>
+
+
+  <nav>
+    <div class="nav-container">
+      <div class="menu-toggle" id="menu-toggle">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+      <div class="logo">Sport<span style="color:#fff;">Jersey</span></div>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="index.html">Products</a></li>
+        <li><a href="index.html">About</a></li>
+        <li><a href="index.html">Contact</a></li>
+      </ul>
+     
+    </div>
+  </nav>
+
+
+
+
+  <section id="cart">
+    <div class="cart-container">
+      <h2 class="cart-title">🛒 سلة المشتريات</h2>
+      <div class="cart-items" id="cartItems"></div>
+      <div class="total" id="cartTotal"></div>
+      <button class="btn-buy-all" id="buyAllBtn">شراء جميع الطلبات</button>
+    </div>
+  </section>
+
+
+
+  <script src="script.js"></script>
+
+
+
+
+  <script>
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    const cartItemsContainer = document.getElementById("cartItems");
+    const cartTotal = document.getElementById("cartTotal");
+    const buyAllBtn = document.getElementById("buyAllBtn");
+
+    function renderCart() {
+      cartItemsContainer.innerHTML = "";
+      if (cart.length === 0) {
+        cartItemsContainer.innerHTML = "<p style='text-align:center;'>السلة فارغة 💤</p>";
+        cartTotal.innerHTML = "";
+        buyAllBtn.style.display = "none";
+        return;
+      }
+      let total = 0;
+      cart.forEach((item, index) => {
+        total += item.price;
+        const itemDiv = document.createElement("div");
+        itemDiv.className = "cart-item";
+        itemDiv.innerHTML = `
+          <div>
+            <span class="item-name">${item.name}</span>
+            <span class="item-price">$${item.price}</span>
+          </div>
+          <button class="btn-delete" onclick="deleteItem(${index})">حذف</button>
+        `;
+        cartItemsContainer.appendChild(itemDiv);
+      });
+      cartTotal.innerHTML = `الإجمالي: $${total}`;
+      buyAllBtn.style.display = "block";
+    }
+
+    function deleteItem(index) {
+      cart.splice(index, 1);
+      localStorage.setItem("cart", JSON.stringify(cart));
+      renderCart();
+    }
+
+    buyAllBtn.onclick = () => {
+      if(cart.length === 0) {
+        alert("السلة فارغة ولا يمكن إتمام الشراء.");
+        return;
+      }
+      // يمكنك هنا إضافة منطق الشراء النهائي مثل إعادة التوجيه أو استدعاء API
+      alert("شكراً لشرائك! سيتم توجيهك لإتمام الدفع.");
+      // مثال: إعادة تعيين السلة بعد الشراء
+      cart = [];
+      localStorage.setItem("cart", JSON.stringify(cart));
+      renderCart();
+    }
+
+    renderCart();
+  </script>
+</body>
+</html>
